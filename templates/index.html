@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .provider-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .provider-select option {
+            color: #333;
+            background: white;
+        }
+        
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message.assistant {
+            justify-content: flex-start;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 15px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.assistant .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .text-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: none;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .features {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .feature-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .feature-btn:hover, .feature-btn.active {
+            border-color: #667eea;
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .recording-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 0, 0, 0.1);
+            border-radius: 10px;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        
+        .recording-indicator.active {
+            display: flex;
+        }
+        
+        .pulse {
+            width: 12px;
+            height: 12px;
+            background: #e74c3c;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        
+        .image-preview {
+            display: none;
+            margin-top: 10px;
+            position: relative;
+        }
+        
+        .image-preview.show {
+            display: block;
+        }
+        
+        .image-preview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .image-preview .remove-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 30px;
+        }
+        
+        .memory-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+        
+        .memory-panel.show {
+            display: block;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        
+        .overlay.show {
+            display: block;
+        }
+        
+        .memory-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .memory-item .key {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .memory-item .value {
+            color: #666;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+                border-radius: 0;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🤖 AI智能助手</h1>
+                <div class="status-bar">
+                    <span id="sessionId"></span>
+                    <span id="connectionStatus">准备就绪</span>
+                </div>
+            </div>
+            <div class="controls">
+                <select id="providerSelect" class="provider-select">
+                    <option value="qwen">通义千问</option>
+                    <option value="openai">GPT-4</option>
+                    <option value="claude">Claude</option>
+                    <option value="local">本地模型</option>
+                </select>
+                <button class="btn btn-secondary" onclick="showMemory()">📚 记忆</button>
+            </div>
+        </div>
+        
+        <div class="chat-area" id="chatArea">
+            <div class="message assistant">
+                <div class="message-content">
+                    你好！我是AI智能助手，我可以帮你：
+
+🎤 语音对话 - 点击麦克风开始说话
+👁️ 视觉理解 - 上传图片让我分析
+🧠 长期记忆 - 记住你的偏好和重要信息
+🔊 语音播报 - 自动朗读回复内容
+
+请选择一个模型开始对话吧！
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="recording-indicator" id="recordingIndicator">
+                <div class="pulse"></div>
+                <span>正在录音...</span>
+                <button class="btn btn-secondary" onclick="stopRecording()" style="margin-left: auto;">停止</button>
+            </div>
+            
+            <div class="image-preview" id="imagePreview">
+                <img id="previewImg" />
+                <button class="remove-btn" onclick="removeImage()">×</button>
+            </div>
+            
+            <div class="input-container">
+                <textarea 
+                    id="messageInput" 
+                    class="text-input" 
+                    placeholder="输入消息... (Shift+Enter换行)"
+                    rows="1"
+                    onkeydown="handleKeyDown(event)"
+                    oninput="autoResize(this)"
+                ></textarea>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="sendMessage()">
+                    <span>🚀</span> 发送
+                </button>
+                <button class="btn btn-secondary" id="voiceBtn" onclick="startRecording()">
+                    <span>🎤</span> 语音输入
+                </button>
+                <button class="btn btn-secondary" onclick="document.getElementById('imageInput').click()">
+                    <span>🖼️</span> 上传图片
+                </button>
+                <button class="btn btn-secondary" id="ttsBtn" onclick="toggleTTS()">
+                    <span>🔊</span> 语音播报
+                </button>
+                <button class="btn btn-secondary" onclick="clearChat()">
+                    <span>🗑️</span> 清空
+                </button>
+            </div>
+            
+            <div class="features">
+                <button class="feature-btn active" id="ttsFeature" onclick="toggleFeature('tts')">
+                    🔊 语音播报
+                </button>
+                <button class="feature-btn" id="autoScrollFeature" onclick="toggleFeature('autoScroll')">
+                    📜 自动滚动
+                </button>
+                <button class="feature-btn" id="soundFeature" onclick="toggleFeature('sound')">
+                    🔔 提示音
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
+    
+    <div class="overlay" id="overlay" onclick="hideMemory()"></div>
+    <div class="memory-panel" id="memoryPanel">
+        <h2 style="margin-bottom: 20px;">🧠 记忆面板</h2>
+        <div id="memoryList"></div>
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button class="btn btn-primary" onclick="loadMemory()">刷新</button>
+            <button class="btn btn-secondary" onclick="hideMemory()">关闭</button>
+        </div>
+    </div>
+    
+    <script>
+        let sessionId = '{{ session_id }}';
+        let currentImage = null;
+        let isRecording = false;
+        let recognition = null;
+        let ttsEnabled = true;
+        let autoScrollEnabled = true;
+        let soundEnabled = true;
+        
+        const features = {
+            tts: true,
+            autoScroll: true,
+            sound: true
+        };
+        
+        document.getElementById('sessionId').textContent = `会话: ${sessionId.substring(0, 8)}...`;
+        
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'zh-CN';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            
+            recognition.onresult = function(event) {
+                const transcript = Array.from(event.results)
+                    .map(result => result[0].transcript)
+                    .join('');
+                document.getElementById('messageInput').value = transcript;
+            };
+            
+            recognition.onend = function() {
+                if (isRecording) {
+                    stopRecording();
+                    sendMessage();
+                }
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                stopRecording();
+            };
+        } else {
+            document.getElementById('voiceBtn').disabled = true;
+            document.getElementById('voiceBtn').title = '浏览器不支持语音识别';
+        }
+        
+        function startRecording() {
+            if (!recognition) {
+                alert('您的浏览器不支持语音识别功能');
+                return;
+            }
+            
+            isRecording = true;
+            document.getElementById('recordingIndicator').classList.add('active');
+            document.getElementById('voiceBtn').disabled = true;
+            recognition.start();
+        }
+        
+        function stopRecording() {
+            isRecording = false;
+            document.getElementById('recordingIndicator').classList.remove('active');
+            document.getElementById('voiceBtn').disabled = false;
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+        
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+        }
+        
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImage = e.target.result.split(',')[1];
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').classList.add('show');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function removeImage() {
+            currentImage = null;
+            document.getElementById('imagePreview').classList.remove('show');
+            document.getElementById('imageInput').value = '';
+        }
+        
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message && !currentImage) {
+                return;
+            }
+            
+            const provider = document.getElementById('providerSelect').value;
+            addMessage(message || '[图片消息]', 'user');
+            
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            const sendBtn = document.querySelector('.btn-primary');
+            sendBtn.disabled = true;
+            
+            try {
+                let response;
+                
+                if (currentImage) {
+                    response = await fetch('/api/vision', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            message: message,
+                            image: currentImage,
+                            provider: provider,
+                            session_id: sessionId
+                        })
+                    });
+                } else {
+                    response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            message: message,
+                            provider: provider,
+                            session_id: sessionId
+                        })
+                    });
+                }
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                addMessage(data.response, 'assistant');
+                
+                if (ttsEnabled) {
+                    speakText(data.response);
+                }
+                
+                if (soundEnabled) {
+                    playSound();
+                }
+                
+                removeImage();
+                
+            } catch (error) {
+                addMessage('抱歉，发生了错误: ' + error.message, 'assistant');
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+        
+        function addMessage(content, role) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.innerHTML = `<div class="message-content">${escapeHtml(content)}</div>`;
+            chatArea.appendChild(messageDiv);
+            
+            if (autoScrollEnabled) {
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                return;
+            }
+            
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            
+            const voices = window.speechSynthesis.getVoices();
+            const zhVoice = voices.find(v => v.lang.includes('zh'));
+            if (zhVoice) {
+                utterance.voice = zhVoice;
+            }
+            
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        function playSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+        
+        function toggleTTS() {
+            ttsEnabled = !ttsEnabled;
+            document.getElementById('ttsBtn').classList.toggle('btn-primary', ttsEnabled);
+            document.getElementById('ttsBtn').classList.toggle('btn-secondary', !ttsEnabled);
+        }
+        
+        function toggleFeature(feature) {
+            features[feature] = !features[feature];
+            
+            const featureBtn = document.getElementById(feature + 'Feature');
+            featureBtn.classList.toggle('active', features[feature]);
+            
+            if (feature === 'tts') {
+                ttsEnabled = features.tts;
+            } else if (feature === 'autoScroll') {
+                autoScrollEnabled = features.autoScroll;
+            } else if (feature === 'sound') {
+                soundEnabled = features.sound;
+            }
+        }
+        
+        function clearChat() {
+            const chatArea = document.getElementById('chatArea');
+            chatArea.innerHTML = `
+                <div class="message assistant">
+                    <div class="message-content">
+                        对话已清空！开始新的对话吧 🎉
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showMemory() {
+            document.getElementById('overlay').classList.add('show');
+            document.getElementById('memoryPanel').classList.add('show');
+            loadMemory();
+        }
+        
+        function hideMemory() {
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('memoryPanel').classList.remove('show');
+        }
+        
+        async function loadMemory() {
+            try {
+                const response = await fetch(`/api/memory/facts?session_id=${sessionId}`);
+                const data = await response.json();
+                
+                const memoryList = document.getElementById('memoryList');
+                
+                if (data.facts.length === 0) {
+                    memoryList.innerHTML = '<p style="color: #999;">暂无记忆记录</p>';
+                } else {
+                    memoryList.innerHTML = data.facts.map(fact => `
+                        <div class="memory-item">
+                            <div class="key">${escapeHtml(fact.key)}</div>
+                            <div class="value">${escapeHtml(fact.value)}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Failed to load memory:', error);
+            }
+        }
+        
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+            window.speechSynthesis.getVoices();
+        };
+    </script>
+</body>
+</html>
