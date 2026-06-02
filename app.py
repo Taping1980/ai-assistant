@@ -19,6 +19,15 @@ def index():
         session['session_id'] = str(uuid.uuid4())
     return render_template('index.html', session_id=session['session_id'])
 
+@app.route('/health')
+def health():
+    env_vars = {
+        'DASHSCOPE_API_KEY_SET': bool(os.getenv('DASHSCOPE_API_KEY')),
+        'OPENAI_API_KEY_SET': bool(os.getenv('OPENAI_API_KEY')),
+        'ANTHROPIC_API_KEY_SET': bool(os.getenv('ANTHROPIC_API_KEY'))
+    }
+    return jsonify(env_vars)
+
 @app.route('/api/chat', methods=['POST'])
 def chat():
     data = request.json
